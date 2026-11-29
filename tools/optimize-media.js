@@ -44,11 +44,15 @@ function haveFfmpeg() {
 }
 
 function galleryPaths() {
-  const dir = path.join(root, "src/projects");
   const out = new Set();
-  if (!fs.existsSync(dir)) return out;
-  for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".md"))) {
-    const text = fs.readFileSync(path.join(dir, f), "utf8");
+  const files = [];
+  for (const sub of ["src/projects", "src/personal-projects"]) {
+    const dir = path.join(root, sub);
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".md"))) files.push(path.join(dir, f));
+  }
+  for (const file of files) {
+    const text = fs.readFileSync(file, "utf8");
     if (/^draft:\s*true/m.test(text)) continue;
     const m = text.match(/^gallery:\s*\n((?:[ \t]+-.*\n?)+)/m);
     if (!m) continue;

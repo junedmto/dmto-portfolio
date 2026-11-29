@@ -85,5 +85,27 @@ layout: layouts/base.njk
 
 </div>
 
+{# Personal projects: small portrait tiles side by side; the one under the
+   mouse grows big (assets/js/personal.js). Left out if there are none. #}
+{% set personalTiles = collections.personalProjects | homeTiles %}
+{% if personalTiles.length %}
+<section class="pp" aria-labelledby="pp-title">
+  <h2 class="pp__title" id="pp-title">Personal Projects</h2>
+  <div class="pp__row" data-pp-row>
+    {% for tile in personalTiles %}
+    <a class="pp__tile" href="{{ tile.url | url }}" data-pp-tile aria-label="{{ tile.title }}">
+      <span class="pp__media">
+      {% if tile.isVideo %}
+      <video src="{{ tile.cover | url }}" muted loop playsinline autoplay preload="metadata"></video>
+      {% else %}
+      <img src="{{ tile.cover | url }}" alt="{{ tile.title }}" loading="lazy">
+      {% endif %}
+      </span>
+      <span class="pp__caption">{{ tile.title }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 
 </div>

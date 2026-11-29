@@ -1,0 +1,138 @@
+/* Personal Projects on the About page: a row of small portrait (3:4) tiles
+   at the bottom. The tile under the mouse opens UPWARDS (its bottom edge
+   stays put), over the information, and squeezes the other tiles sideways
+   while the gaps between all tiles stay the same.
+   Behaviour (sizes): assets/js/personal.js */
+
+.pp {
+  position: relative;
+  z-index: 5; /* above the text and the video while a tile is open */
+  padding: 0 var(--page-inset) 0.5rem;
+  /* Biggest a small tile can be: with only a couple of projects the row
+     doesn't get very tall; with many, the tiles just get smaller. */
+  --pp-max-tile: 12rem;
+  --pp-gap: 0.35rem;
+}
+
+.pp__title {
+  font-family: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 0.6em;
+}
+
+.pp__row {
+  display: flex;
+  gap: var(--pp-gap);
+  /* Height of the small tiles, set by personal.js (3:4 portrait). */
+  height: var(--pp-h, auto);
+}
+
+.pp__tile {
+  position: relative;
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: var(--pp-max-tile);
+  height: 100%;
+  transition: flex-grow 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), flex-basis 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Before the script has measured anything, plain 3:4 tiles. */
+.pp:not(.pp--js) .pp__tile {
+  height: auto;
+  aspect-ratio: 3 / 4;
+}
+
+/* The picture sits on the tile's bottom edge and can grow upwards out of it. */
+.pp__media {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--pp-h, 100%);
+  overflow: hidden;
+  background: #e9e9e9;
+  transition: height 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.4s ease;
+}
+
+.pp__media img,
+.pp__media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The open tile: JS sets its width (--pp-big-w) and height (--pp-big-h). */
+.pp__tile.is-big {
+  z-index: 10;
+  flex: 0 0 var(--pp-big-w, 100%);
+  max-width: none;
+}
+
+.pp__tile.is-big .pp__media {
+  height: var(--pp-big-h, 100%);
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.25);
+}
+
+.pp__caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.6rem 0.7rem;
+  font-size: 0.8rem;
+  line-height: 1.1;
+  color: #fff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.pp__tile.is-big .pp__caption {
+  opacity: 1;
+}
+
+/* Phones and tablets have no hover: a swipeable row, tap to open. */
+@media (max-width: 700px), (hover: none) {
+  .pp__row {
+    height: auto;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .pp__row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pp__tile,
+  .pp:not(.pp--js) .pp__tile {
+    flex: 0 0 7.5rem;
+    height: auto;
+    aspect-ratio: 3 / 4;
+  }
+
+  .pp__media {
+    inset: 0;
+    height: 100%;
+  }
+
+  .pp__caption {
+    opacity: 1;
+    font-size: 0.7rem;
+  }
+}
+
+/* Smaller gap between the information and the Personal Projects title. */
+.page-about .about {
+  padding-bottom: 1.25rem;
+}
+
+/* ...and between the row and the footer (only when there are personal projects). */
+.page-about:has(.pp) .site-footer {
+  margin-top: 0.75rem;
+}

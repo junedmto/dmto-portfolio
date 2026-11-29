@@ -231,6 +231,23 @@ module.exports = function (eleventyConfig) {
     });
   });
 
+  // "personalProjects" works like "projects" above, for the files in
+  // src/personal-projects/ (the "Personal Projects" collection in /admin).
+  // They appear on the About page and in Explore, but not on the Work page.
+  eleventyConfig.addCollection("personalProjects", (collectionApi) => {
+    return collectionApi
+      .getFilteredByGlob("src/personal-projects/*.md")
+      .filter((item) => !item.data.draft)
+      .sort((a, b) => {
+        const orderA = a.data.order;
+        const orderB = b.data.order;
+        if (orderA != null && orderB != null) return orderA - orderB;
+        if (orderA != null) return -1;
+        if (orderB != null) return 1;
+        return b.date - a.date;
+      });
+  });
+
   return {
     dir: {
       input: "src",

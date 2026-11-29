@@ -6,6 +6,6 @@ module.exports = {
   // Ticked until you untick it in /admin -> Pages -> About.
   headerLight: true,
   bodyClass: "page-homevideo page-about",
-  extraCss: ["/assets/css/homevideo.css"],
-  extraJs: ["/assets/js/homevideo.js"],
+  extraCss: ["/assets/css/homevideo.css", "/assets/css/personal.css"],
+  extraJs: ["/assets/js/homevideo.js", "/assets/js/personal.js"],
 };

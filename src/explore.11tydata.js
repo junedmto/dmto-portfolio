@@ -78,7 +78,12 @@ module.exports = {
     exploreItems: (data) => {
       const items = [];
       let projectIndex = -1;
-      for (const project of (data.collections && data.collections.projects) || []) {
+      // Personal projects count as projects here too (they just aren't on the Work page).
+      const all = [
+        ...((data.collections && data.collections.projects) || []),
+        ...((data.collections && data.collections.personalProjects) || []),
+      ];
+      for (const project of all) {
         projectIndex++;
         for (const entry of project.data.gallery || []) {
           const src = entryPath(entry);
