@@ -66,7 +66,46 @@ collections:
       - { label: Gallery (photos and videos), name: gallery, widget: file, multiple: true }
       - { label: "Photos per row (optional, e.g. 3, 2, 4)", name: row_layout, widget: string, required: false, hint: "Row 1 gets 3 items, row 2 gets 2, row 3 gets 4. Anything left over arranges itself. Leave empty for fully automatic." }
       - { label: Extra notes (optional), name: body, widget: markdown, required: false }
-        
+
+  - name: personal_projects
+    label: Personal Projects
+    label_singular: Personal Project
+    folder: src/personal-projects
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    summary: "{{title}} — {{category}} {{draft | ternary('· HIDDEN', '')}}"
+    sortable_fields: [title]
+    reorder: true
+    key: order
+    fields:
+      - { label: Title, name: title, widget: string }
+      - label: Category
+        name: category
+        widget: select
+        options:
+          - Graphic Design
+          - Motion Graphics
+          - Illustration
+          - 3D Modelling
+          - Animation
+          - Editorial Design
+          - Packaging
+          - ArchViz
+          - Interactive Web Design
+          - Artificial Intelligence
+          - Residential Architectural Design
+          - Other
+      - { label: "Other category (only if you chose Other)", name: category_other, widget: string, required: false }
+      - { label: "Hidden (draft) - keep it here but don't show it on the site", name: draft, widget: boolean, default: false, required: false }
+      - { label: Description, name: description, widget: text }
+      - label: Cover image (optional, otherwise the first gallery item is used)
+        name: cover
+        widget: file
+        required: false
+      - { label: Gallery (photos and videos), name: gallery, widget: file, multiple: true }
+      - { label: "Photos per row (optional, e.g. 3, 2, 4)", name: row_layout, widget: string, required: false, hint: "Row 1 gets 3 items, row 2 gets 2, row 3 gets 4. Anything left over arranges itself. Leave empty for fully automatic." }
+      - { label: Extra notes (optional), name: body, widget: markdown, required: false }
 
   - name: pages
     label: Pages
