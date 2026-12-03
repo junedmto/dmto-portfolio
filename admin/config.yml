@@ -132,6 +132,8 @@ collections:
           - { label: Bio, name: body, widget: markdown }
           - { label: Photo, name: photo, widget: image, required: false }
           - { label: "Photo shown on hover (optional)", name: photo_hover, widget: image, required: false, hint: "A second portrait that fades in when the mouse is over the first one." }
+          - { label: "Text on the video (bottom left)", name: video_label, widget: string, required: false, hint: "Leave empty to use: Process Video" }
+          - { label: "Banner (thin picture across the full width, between Personal Projects and About me)", name: banner, widget: image, required: false, hint: "A wide picture works best, e.g. 2400 x 400. Leave empty for no banner." }
           - { label: "Header turns white when scrolling", name: headerLight, widget: boolean, default: true, required: false }
           - label: Education
             name: education
