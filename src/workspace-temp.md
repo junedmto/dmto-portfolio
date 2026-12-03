@@ -168,7 +168,7 @@ spots:
     images: []
     youtube: https://youtube.com/shorts/ET6iqfG6JBw?feature=share
     video: ''
-    x: 0.575
-    'y': 0.06
-    frame: 36
+    x: 0.5528
+    'y': 0.1377
+    frame: 34
 ---
