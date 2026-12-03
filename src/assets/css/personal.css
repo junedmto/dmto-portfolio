@@ -155,10 +155,11 @@
   position: relative;
   grid-column: 1;
   width: 100%;
-  max-width: 20rem;
+  /* As wide as the bio text column above it (same grid). */
   aspect-ratio: 9 / 16;
   background: #111;
   overflow: hidden;
+  border-radius: var(--radius-image); /* same corners as the portrait photo */
 }
 
 .me__frame {
@@ -224,6 +225,30 @@
   }
 
   .me__short {
-    max-width: 18rem;
+    max-width: 22rem;
   }
+}
+
+/* The personal text is normal weight; make something bold with **bold** in
+   the admin. */
+.me__text p {
+  margin: 0 0 1.2em;
+}
+
+/* Portrait on the About page: a second photo fades in on hover. */
+.about__photo--swap {
+  position: relative;
+}
+
+.about__photo--swap .about__photo-alt {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.about__photo--swap:hover .about__photo-alt {
+  opacity: 1;
 }

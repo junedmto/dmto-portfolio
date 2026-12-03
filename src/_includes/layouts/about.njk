@@ -78,8 +78,9 @@ layout: layouts/base.njk
   </section>
 
   {% if photo %}
-  <div class="about__col about__photo">
+  <div class="about__col about__photo{% if photo_hover %} about__photo--swap{% endif %}">
     <img src="{{ photo | url }}" alt="Portrait of June">
+    {% if photo_hover %}<img class="about__photo-alt" src="{{ photo_hover | url }}" alt="" loading="lazy">{% endif %}
   </div>
   {% endif %}
 
@@ -130,7 +131,7 @@ layout: layouts/base.njk
   </div>
   {% endif %}
   {% if personal_text %}
-  <div class="me__text about__bio">
+  <div class="me__text">
     {{ personal_text | renderMarkdown | safe }}
   </div>
   {% endif %}

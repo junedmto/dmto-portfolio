@@ -177,7 +177,11 @@
           <a href="https://open.spotify.com/artist/08fDg7Bj8Z3axCBL4NHMdd" target="_blank" rel="noopener">Spotify</a>
         </nav>
       </div>
-      <p class="site-footer__small">&copy; {{ currentYear }} {{ site.name }}</p>
+      <div class="site-footer__small">
+        <span>&copy; {{ currentYear }} {{ site.name }}</span>
+        {% if contactPage.data.phone %}<a class="site-footer__phone" href="tel:{{ contactPage.data.phone | replace(' ', '') }}">{{ contactPage.data.phone }}</a>{% else %}<span></span>{% endif %}
+        {% if contactPage.data.email %}<a class="site-footer__email" href="mailto:{{ contactPage.data.email }}">{{ contactPage.data.email }}</a>{% else %}<span></span>{% endif %}
+      </div>
     </div>
   </footer>
   {% endif %}
