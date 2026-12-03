@@ -32,15 +32,18 @@
 .pp__tile {
   position: relative;
   display: block;
-  flex: 1 1 0;
+  /* Starts at the small-tile width (set by personal.js) and can shrink
+     equally with its neighbours when one of them opens. */
+  flex: 0 1 var(--pp-w, 0px);
   min-width: 0;
-  max-width: var(--pp-max-tile);
   height: 100%;
-  transition: flex-grow 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), flex-basis 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: flex-basis 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* Before the script has measured anything, plain 3:4 tiles. */
 .pp:not(.pp--js) .pp__tile {
+  flex: 1 1 0;
+  max-width: var(--pp-max-tile);
   height: auto;
   aspect-ratio: 3 / 4;
 }
@@ -68,8 +71,7 @@
 /* The open tile: JS sets its width (--pp-big-w) and height (--pp-big-h). */
 .pp__tile.is-big {
   z-index: 10;
-  flex: 0 0 var(--pp-big-w, 100%);
-  max-width: none;
+  flex: 0 0 var(--pp-big-w, var(--pp-w, 0px));
 }
 
 .pp__tile.is-big .pp__media {
@@ -112,6 +114,7 @@
   .pp__tile,
   .pp:not(.pp--js) .pp__tile {
     flex: 0 0 7.5rem;
+    max-width: none;
     height: auto;
     aspect-ratio: 3 / 4;
   }
@@ -135,4 +138,92 @@
 /* ...and between the row and the footer (only when there are personal projects). */
 .page-about:has(.pp) .site-footer {
   margin-top: 0.75rem;
+}
+
+/* "About me": the Short on the left (vertical, 9:16), the text on the right. */
+.me {
+  display: grid;
+  grid-template-columns: 1.5fr 1.15fr 0.85fr 1.15fr;
+  column-gap: var(--space-4);
+  align-items: start;
+  padding: 2.5rem var(--page-inset) 0.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.2;
+}
+
+.me__short {
+  position: relative;
+  grid-column: 1;
+  width: 100%;
+  max-width: 20rem;
+  aspect-ratio: 9 / 16;
+  background: #111;
+  overflow: hidden;
+}
+
+.me__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* A clear layer over the video so YouTube's hover bars never appear. */
+.me__shield {
+  position: absolute;
+  inset: 0;
+}
+
+.me__sound {
+  right: 0.6rem;
+  bottom: 0.6rem;
+}
+
+.me__sound[hidden] {
+  display: none;
+}
+
+.me__text {
+  grid-column: 2 / span 2;
+  min-width: 0;
+}
+
+/* Only a text, no Short: start at the left. */
+.me__short:not(:first-child) ~ .me__text,
+.me > .me__text:first-child {
+  grid-column: 1 / span 2;
+}
+
+@media (max-width: 1000px) {
+  .me {
+    grid-template-columns: 1fr 1fr;
+    row-gap: var(--space-4);
+  }
+
+  .me__text,
+  .me__short:not(:first-child) ~ .me__text,
+  .me > .me__text:first-child {
+    grid-column: 2;
+  }
+
+  .me > .me__text:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .me {
+    grid-template-columns: 1fr;
+  }
+
+  .me__short,
+  .me__text,
+  .me > .me__text:first-child {
+    grid-column: 1;
+  }
+
+  .me__short {
+    max-width: 18rem;
+  }
 }

@@ -3,6 +3,7 @@
 // over one, opens it upwards: its bottom edge stays where it is, and the
 // other tiles are squeezed sideways to make room.
 (function () {
+  initShort();
   var section = document.querySelector(".pp");
   var row = document.querySelector("[data-pp-row]");
   var tiles = document.querySelectorAll("[data-pp-tile]");
@@ -20,6 +21,7 @@
     var n = tiles.length;
     var w = Math.min(max, (row.clientWidth - gap * (n - 1)) / n);
     row.style.setProperty("--pp-h", Math.round(w * ratio) + "px");
+    row.style.setProperty("--pp-w", Math.floor(w) + "px");
     section.classList.add("pp--js");
   }
 
@@ -51,3 +53,37 @@
     tile.addEventListener("blur", function () { close(tile); });
   });
 })();
+
+// The sound button of the YouTube Short ("About me" section).
+function initShort() {
+  var frame = document.querySelector("[data-short-frame]");
+  var button = document.querySelector("[data-short-sound]");
+  if (!frame || !button) return;
+  var on = false;
+  function send(func, args) {
+    if (frame.contentWindow) {
+      frame.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*");
+    }
+  }
+  function listen() {
+    if (frame.contentWindow) {
+      frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "short" }), "*");
+    }
+  }
+  frame.addEventListener("load", listen);
+  listen();
+  button.hidden = false;
+  button.addEventListener("click", function () {
+    on = !on;
+    if (on) {
+      send("unMute");
+      send("setVolume", [100]);
+      send("playVideo");
+    } else {
+      send("mute");
+    }
+    button.classList.toggle("is-on", on);
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+    button.setAttribute("aria-label", on ? "Turn sound off" : "Turn sound on");
+  });
+}

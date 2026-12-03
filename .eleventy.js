@@ -149,6 +149,11 @@ module.exports = function (eleventyConfig) {
     return match ? match[1] : "";
   });
 
+  // renderMarkdown: turns a Markdown text from the front matter (such as the
+  // "About me" text on the About page) into HTML.
+  const mdRender = require("markdown-it")({ html: true, breaks: false });
+  eleventyConfig.addFilter("renderMarkdown", (text) => (text ? mdRender.render(String(text)) : ""));
+
   eleventyConfig.addFilter("isVideo", (entry) => isVideoPath(entryPath(entry)));
 
   // splitRows: cuts any list into rows using a "Photos per row" style

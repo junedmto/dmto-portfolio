@@ -108,4 +108,33 @@ layout: layouts/base.njk
 </section>
 {% endif %}
 
+{# "About me": a YouTube Short (vertical, loops by itself) on the left and a
+   personal text on the right. Both are set in /admin -> Pages -> About; the
+   section is left out if neither is filled in. #}
+{% set shortId = short | youtubeId %}
+{% if shortId or personal_text %}
+<section class="me">
+  {% if shortId %}
+  <div class="me__short">
+    <iframe class="me__frame" data-short-frame
+            src="https://www.youtube-nocookie.com/embed/{{ shortId }}?autoplay=1&mute=1&loop=1&playlist={{ shortId }}&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1"
+            title="{{ site.name }} — short"
+            loading="lazy"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="me__shield"></div>
+    <button class="video-sound me__sound" type="button" data-short-sound aria-pressed="false" aria-label="Turn sound on" hidden>
+      <svg class="video-sound__off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="video-sound__on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  {% endif %}
+  {% if personal_text %}
+  <div class="me__text about__bio">
+    {{ personal_text | renderMarkdown | safe }}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
 </div>
