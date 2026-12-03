@@ -161,7 +161,7 @@ spots:
     'y': 0.7887
     frame: 20
   - title: What else?
-    text: A quick short on recent adventures.
+    text: Want to know more about me?
     action: link
     link: /about/
     media: video
