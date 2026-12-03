@@ -89,33 +89,50 @@ function initShort() {
   });
 }
 
-// The large "About me" text: picks the biggest size at which the text is no
-// taller than the Short next to it, so it always fills about that height,
-// whatever the window width or the length of the text.
-function initFitText() {
-  var text = document.querySelector(".me__text");
-  var short = document.querySelector(".me__short");
-  if (!text || !short) return;
-
+// Sizes a block of text so that it is about as tall as a picture beside it,
+// minus a few lines of free space at the bottom. It picks the biggest font
+// size that fits and re-checks whenever the window changes size.
+//   text, ref   the text block and the element it is matched to
+//   freeLines   lines left empty at the bottom
+//   minPx/maxPx limits for the font size
+function fitTextToHeight(text, ref, freeLines, minPx, maxPx) {
   function fit() {
     var t = text.getBoundingClientRect();
-    var s = short.getBoundingClientRect();
-    // On a narrow phone they are stacked: leave the size to the stylesheet.
-    if (Math.abs(t.top - s.top) > 8) {
+    var r = ref.getBoundingClientRect();
+    // Stacked (not side by side), or the picture has not loaded yet: leave
+    // the size to the stylesheet.
+    if (Math.abs(t.top - r.top) > 8 || r.height < 50) {
       text.style.fontSize = "";
       return;
     }
-    var lo = 14, hi = 110;
+    var lo = minPx, hi = maxPx;
     for (var i = 0; i < 12; i++) {
       var mid = (lo + hi) / 2;
       text.style.fontSize = mid + "px";
-      if (text.offsetHeight <= s.height) lo = mid; else hi = mid;
+      var line = parseFloat(getComputedStyle(text).lineHeight) || mid * 1.2;
+      if (text.offsetHeight + freeLines * line <= r.height) lo = mid; else hi = mid;
     }
     text.style.fontSize = lo.toFixed(1) + "px";
   }
-
   fit();
   window.addEventListener("resize", fit);
   window.addEventListener("load", fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  ref.querySelectorAll("img").forEach(function (img) {
+    if (!img.complete) img.addEventListener("load", fit);
+  });
+}
+
+// The large "About me" text: matched to the Short next to it, leaving about
+// two lines free at the bottom.
+function initFitText() {
+  var text = document.querySelector(".me__text");
+  var short = document.querySelector(".me__short");
+  if (text && short) fitTextToHeight(text, short, 2, 14, 110);
+
+  // The first text of the About page (the bio): matched to the portrait on
+  // its right, leaving one line free.
+  var bio = document.querySelector(".about__bio");
+  var photo = document.querySelector(".about__photo");
+  if (bio && photo) fitTextToHeight(bio, photo, 1, 17, 60);
 }
