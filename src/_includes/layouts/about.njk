@@ -26,6 +26,9 @@ layout: layouts/base.njk
 {# The video comes first, filling the window apart from a strip at the bottom,
    so the start of the information shows underneath it. It is the "youtube"
    line in about.md; leave it empty to hide the video. #}
+{# The small text in the video's bottom left corner: "video_label" in
+   /admin -> Pages -> About (empty = "Process Video"). #}
+{% set hvLabel = video_label or "Process Video" %}
 {% include "partials/hero-video.njk" %}
 
 <div>
@@ -107,6 +110,15 @@ layout: layouts/base.njk
     {% endfor %}
   </div>
 </section>
+{% endif %}
+
+{# A thin banner across the full width of the window, between the Personal
+   Projects and "About me". It is the "banner" picture in /admin -> Pages ->
+   About; left out if there is none. #}
+{% if banner %}
+<div class="about-banner">
+  <img src="{{ banner | url }}" alt="" loading="lazy">
+</div>
 {% endif %}
 
 {# "About me": a YouTube Short (vertical, loops by itself) on the left and a
