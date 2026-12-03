@@ -161,7 +161,7 @@ spots:
     'y': 0.7887
     frame: 20
   - title: What else?
-    text: Want to know more about me?
+    text: What about me, personally?
     action: link
     link: /about/
     media: video
