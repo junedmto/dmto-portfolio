@@ -28,7 +28,13 @@ skills:
   - GSAP
   - Three.js
 short: https://youtube.com/shorts/ET6iqfG6JBw?feature=share
-personal_text: "When not behind the creative desk, you'll find I spend half of the time chasing adventures daily: surfing, kitesurfing, rock climbing, kayaking, trail running, longboarding, slacklining, skiing, and whatever else comes my way; and the other half playing the piano or guitar, and cooped up in my room behind the computer learning to use new creative software for fun. I am a licensed surf and snowboard teacher, and a rescue scuba diver. I love to road trip in my big tank of a car (her name is Alaska), and have often spent months living in it full-time, even during the winter season. I have visited approximately 75 different countries in my life, and always eager to see more. My latest adventure was cycling from Spain to Bosnia during four months over every large mountain range on our way, and my next one will be a paragliding trip to South Africa."
+personal_text: |-
+  When not behind the creative desk, you'll find I spend half of the time chasing adventures daily: surfing, kitesurfing, rock climbing, kayaking, trail running, longboarding, slacklining, skiing, and whatever else comes my way; and the other half playing the piano or guitar, and cooped up in my room behind the computer learning to use new creative software for fun. 
+
+  I am a licensed surf and snowboard teacher, and a rescue scuba diver. I love to road trip in my big tank of a car (her name is Alaska), and have often spent months living in it full-time, even during the winter season. I have visited approximately 75 different countries in my life, and always eager to see more. 
+
+  My latest adventure was cycling from Spain to Bosnia during four months over every large mountain range on our way, and my next one will be a paragliding trip to South Africa.
+personal_title: ''
 layout: layouts/about.njk
 youtube: https://www.youtube.com/watch?v=KeRm8CExl2E
 ---
