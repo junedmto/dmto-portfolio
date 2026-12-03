@@ -94,6 +94,10 @@ module.exports = {
             s: has ? THUMB_URL + small : src, // the picture to show
             r: ratioOf(src), // width / height
             v: isVideo(src) ? 1 : 0,
+            // a still picture for a video (made at build time), shown until it plays
+            po: isVideo(src) && fs.existsSync(path.join(__dirname, "assets/img/thumbs", small.replace(/\.mp4$/, "-poster.jpg")))
+              ? THUMB_URL + small.replace(/\.mp4$/, "-poster.jpg")
+              : "",
             p: projectIndex, // which project it belongs to (so each project gets an equal share)
             u: project.url, // tapping goes to this project
             t: project.data.title,

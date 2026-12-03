@@ -170,6 +170,94 @@
   var H = 0;
   var cells = {}; // "r,i,x" -> { el, item, media }
 
+  /* ---- Loading pictures: the ones nearest the middle of the window
+     first, a few at a time, so what you are looking at fills in before what
+     is just outside. A picture that has been shown once appears instantly if
+     it comes back into view. ---- */
+  var seen = {};
+  var pending = [];
+  var inflight = 0;
+  var MAX_LOADING = 6;
+
+  function queueImage(cell, img, src) {
+    if (seen[src]) {
+      img.classList.add("no-fade");
+      img.onload = function () {
+        img.classList.add("is-in");
+      };
+      img.src = src;
+      return;
+    }
+    cell.entry = { cell: cell, img: img, src: src, tries: 0, loading: false };
+    pending.push(cell.entry);
+  }
+
+  function pump() {
+    var vw = W / z;
+    var vh = H / z;
+    var cx = x + vw / 2;
+    var cy = y + vh / 2;
+    pending = pending.filter(function (e) {
+      return !e.cell.dead;
+    });
+    while (inflight < MAX_LOADING && pending.length) {
+      var best = -1;
+      var bestD = Infinity;
+      for (var n = 0; n < pending.length; n++) {
+        var c = pending[n].cell;
+        var dx = c.cx + c.cw / 2 - cx;
+        var dy = c.cy + c.ch / 2 - cy;
+        var d = dx * dx + dy * dy;
+        if (d < bestD) {
+          bestD = d;
+          best = n;
+        }
+      }
+      var e = pending.splice(best, 1)[0];
+      startLoad(e);
+    }
+  }
+
+  function startLoad(e) {
+    e.loading = true;
+    inflight++;
+    e.img.onload = function () {
+      e.loading = false;
+      inflight--;
+      seen[e.src] = true;
+      e.img.classList.add("is-in");
+      pump();
+    };
+    e.img.onerror = function () {
+      e.loading = false;
+      inflight--;
+      if (e.tries++ < 2 && !e.cell.dead) {
+        // try again in a moment (a slow connection, or the file is still arriving)
+        setTimeout(function () {
+          if (!e.cell.dead) {
+            pending.push(e);
+            pump();
+          }
+        }, 1500);
+      }
+      pump();
+    };
+    e.img.src = e.src;
+  }
+
+  function destroyCell(cell) {
+    cell.dead = true;
+    if (cell.entry && cell.entry.loading) {
+      // stop the download that is no longer needed
+      cell.entry.img.onload = cell.entry.img.onerror = null;
+      cell.entry.img.removeAttribute("src");
+      cell.entry.loading = false;
+      inflight--;
+    }
+    stopVideo(cell);
+    if (cell.el.parentNode) cell.el.parentNode.removeChild(cell.el);
+  }
+
   function makeCell(r, c) {
     var it = items[c.i];
     var h = rowHeight(r);
@@ -184,18 +272,17 @@
     a.style.top = rowTop(r) + "px";
     a.style.width = Math.round(c.x + c.w) - left + 1 + "px";
     a.style.height = h + 1 + "px";
-    var cell = { el: a, item: it, media: null, cx: c.x, cy: rowTop(r), cw: c.w, ch: h };
-    if (!it.v) {
+    var cell = { el: a, item: it, media: null, cx: c.x, cy: rowTop(r), cw: c.w, ch: h, entry: null };
+    // A photo shows itself; a video shows its still picture until it plays.
+    var still = it.v ? it.po : it.s;
+    if (still) {
       var img = new Image();
       img.alt = "";
       img.decoding = "async";
       img.draggable = false;
-      img.onload = function () {
-        img.classList.add("is-in");
-      };
-      img.src = withBase(it.s);
       a.appendChild(img);
-      cell.media = img;
+      if (!it.v) cell.media = img;
+      queueImage(cell, img, withBase(still));
     }
     world.appendChild(a);
     return cell;
@@ -204,7 +291,8 @@
   function update() {
     var vw = W / z;
     var vh = H / z;
-    var margin = unit * 0.4;
+    // load a little beyond the window (more when zoomed out, as you can move further at a glance)
+    var margin = (unit * 0.4) / Math.min(1, z);
     var r0 = rowAt(y - margin);
     var r1 = rowAt(y + vh + margin);
     var want = {};
@@ -224,13 +312,13 @@
     }
     for (var k in cells) {
       if (!want[k]) {
-        stopVideo(cells[k]);
-        world.removeChild(cells[k].el);
+        destroyCell(cells[k]);
         delete cells[k];
       }
     }
     world.style.transform = "scale(" + z + ") translate3d(" + -x + "px," + -y + "px,0)";
     updateVideos(vw, vh);
+    pump();
   }
 
   /* ---- Videos: small silent clips, only a few playing at a time ---- */
@@ -257,7 +345,7 @@
     cell.media.pause();
     cell.media.removeAttribute("src");
     cell.media.load();
-    cell.el.removeChild(cell.media);
+    if (cell.media.parentNode) cell.media.parentNode.removeChild(cell.media);
     cell.media = null;
   }
   function updateVideos(vw, vh) {
@@ -294,6 +382,7 @@
   var pinch = null; // {dist, z}
   var raf = 0;
   var lastMid = null;
+  var wasGliding = false; // the touch that stopped a glide is not a tap
 
   function clampZoom(v) {
     return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, v));
@@ -345,7 +434,10 @@
   }
 
   stage.addEventListener("pointerdown", function (e) {
-    if (!ids().length) moved = 0;
+    if (!ids().length) {
+      moved = 0;
+      wasGliding = Math.abs(vx) > 0.05 || Math.abs(vy) > 0.05;
+    }
     pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
     vx = vy = 0;
     lastT = performance.now();
@@ -397,6 +489,17 @@
     } else if (!left.length) {
       stage.classList.remove("is-dragging");
       pinch = null;
+      // A still, quick touch (or click) opens the project under it. The stage
+      // holds the pointer while dragging, so the browser's own click would
+      // not reach the picture: find the picture under the finger ourselves.
+      if (e.type === "pointerup" && moved <= 8 && !wasGliding) {
+        var hit = document.elementFromPoint(e.clientX, e.clientY);
+        var link = hit && hit.closest ? hit.closest(".explore__cell") : null;
+        if (link && link.href) {
+          window.location.href = link.href;
+          return;
+        }
+      }
       if (performance.now() - lastT > 80) vx = vy = 0; // held still before letting go
       kick();
     }
@@ -435,11 +538,9 @@
   );
 
   function rebuild() {
-    for (var k in cells) {
-      stopVideo(cells[k]);
-      world.removeChild(cells[k].el);
-    }
+    for (var k in cells) destroyCell(cells[k]);
     cells = {};
+    pending = [];
     rows = {};
   }
 

@@ -44,6 +44,7 @@ body.page-explore main {
   display: block;
   overflow: hidden;
   background: #1b1b1b;
+  cursor: pointer;
   -webkit-user-drag: none;
 }
 
@@ -58,6 +59,10 @@ body.page-explore main {
   -webkit-user-drag: none;
   opacity: 0;
   transition: opacity 0.4s ease;
+}
+
+.explore__cell img.no-fade {
+  transition: none;
 }
 
 .explore__cell img.is-in,

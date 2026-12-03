@@ -80,7 +80,20 @@ async function main() {
   for (const src of galleryPaths()) {
     const input = path.join(root, "src", src.replace(/^\//, ""));
     const out = path.join(outDir, thumbName(src));
-    if (!fs.existsSync(input) || fs.existsSync(out)) continue;
+    if (!fs.existsSync(input)) continue;
+    // Videos also get a still picture (-poster.jpg), shown on the Explore
+    // page while the video is not playing, so no tile is ever left empty.
+    if (isVideo(src)) {
+      const poster = path.join(outDir, thumbName(src).replace(/\.mp4$/, "-poster.jpg"));
+      if (!fs.existsSync(poster)) {
+        jobs.push({
+          src, out: poster,
+          args: ["-y", "-v", "error", "-ss", "0.5", "-i", input, "-vf", "scale='min(640,iw)':-2",
+                 "-frames:v", "1", "-q:v", "5", poster],
+        });
+      }
+    }
+    if (fs.existsSync(out)) continue;
     const args = isVideo(src)
       ? ["-y", "-v", "error", "-i", input, "-t", "8", "-an",
          "-vf", "scale='min(480,iw)':-2,fps=15", "-c:v", "libx264", "-crf", "31",
