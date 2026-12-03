@@ -163,7 +163,7 @@ spots:
   - title: What else?
     text: A quick short on recent adventures.
     action: link
-    link: https://youtube.com/shorts/ET6iqfG6JBw?feature=share
+    link: /about/
     media: video
     images: []
     youtube: https://youtube.com/shorts/ET6iqfG6JBw?feature=share
