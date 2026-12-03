@@ -151,6 +151,16 @@
   line-height: 1.2;
 }
 
+/* Small bold title at the top of the text, level with the top of the Short. */
+.me__title {
+  margin: 0 0 0.9rem;
+  font-family: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
 .me__short {
   position: relative;
   grid-column: 1;
@@ -185,21 +195,30 @@
   display: none;
 }
 
+/* Large text filling the space next to the Short. */
 .me__text {
-  grid-column: 2 / span 2;
+  grid-column: 2 / -1;
   min-width: 0;
+  font-size: clamp(1.25rem, 2.45vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
 }
 
 /* Only a text, no Short: start at the left. */
 .me__short:not(:first-child) ~ .me__text,
 .me > .me__text:first-child {
-  grid-column: 1 / span 2;
+  grid-column: 1 / -1;
 }
 
 @media (max-width: 1000px) {
   .me {
     grid-template-columns: 1fr 1fr;
     row-gap: var(--space-4);
+  }
+
+  .me__text {
+    font-size: clamp(1.15rem, 2.9vw, 1.9rem);
   }
 
   .me__text,
@@ -227,12 +246,20 @@
   .me__short {
     max-width: 22rem;
   }
+
+  .me__text {
+    font-size: 1.35rem;
+  }
 }
 
 /* The personal text is normal weight; make something bold with **bold** in
    the admin. */
 .me__text p {
-  margin: 0 0 1.2em;
+  margin: 0 0 0.8em;
+}
+
+.me__text p:last-child {
+  margin-bottom: 0;
 }
 
 /* Portrait on the About page: a second photo fades in on hover. */

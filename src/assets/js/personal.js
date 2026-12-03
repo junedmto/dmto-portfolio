@@ -4,6 +4,7 @@
 // other tiles are squeezed sideways to make room.
 (function () {
   initShort();
+  initFitText();
   var section = document.querySelector(".pp");
   var row = document.querySelector("[data-pp-row]");
   var tiles = document.querySelectorAll("[data-pp-tile]");
@@ -86,4 +87,35 @@ function initShort() {
     button.setAttribute("aria-pressed", on ? "true" : "false");
     button.setAttribute("aria-label", on ? "Turn sound off" : "Turn sound on");
   });
+}
+
+// The large "About me" text: picks the biggest size at which the text is no
+// taller than the Short next to it, so it always fills about that height,
+// whatever the window width or the length of the text.
+function initFitText() {
+  var text = document.querySelector(".me__text");
+  var short = document.querySelector(".me__short");
+  if (!text || !short) return;
+
+  function fit() {
+    var t = text.getBoundingClientRect();
+    var s = short.getBoundingClientRect();
+    // On a narrow phone they are stacked: leave the size to the stylesheet.
+    if (Math.abs(t.top - s.top) > 8) {
+      text.style.fontSize = "";
+      return;
+    }
+    var lo = 14, hi = 110;
+    for (var i = 0; i < 12; i++) {
+      var mid = (lo + hi) / 2;
+      text.style.fontSize = mid + "px";
+      if (text.offsetHeight <= s.height) lo = mid; else hi = mid;
+    }
+    text.style.fontSize = lo.toFixed(1) + "px";
+  }
+
+  fit();
+  window.addEventListener("resize", fit);
+  window.addEventListener("load", fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 }

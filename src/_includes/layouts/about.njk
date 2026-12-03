@@ -132,6 +132,7 @@ layout: layouts/base.njk
   {% endif %}
   {% if personal_text %}
   <div class="me__text">
+    <h2 class="me__title">{{ personal_title or "What about me, personally?" }}</h2>
     {{ personal_text | renderMarkdown | safe }}
   </div>
   {% endif %}
