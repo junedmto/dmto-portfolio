@@ -24,9 +24,10 @@ skills:
   - TwinMotion
   - SketchUp
   - AutoCAD
+  - Three.js
   - Spline
   - GSAP
-  - Three.js
+  - Logic Pro
 short: https://youtube.com/shorts/ET6iqfG6JBw?feature=share
 personal_text: |-
   When not behind the creative desk, you'll find I spend half of the time chasing adventures daily: surfing, kitesurfing, rock climbing, kayaking, trail running, longboarding, slacklining, skiing, and whatever else comes my way; and the other half playing the piano or guitar, and cooped up in my room behind the computer learning to use new creative software for fun. 
