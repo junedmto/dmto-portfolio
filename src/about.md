@@ -32,7 +32,7 @@ skills:
   - Logic Pro
 short: https://youtube.com/shorts/ET6iqfG6JBw?feature=share
 personal_text: |-
-  When not behind the creative desk, you'll find I spend half of the time chasing adventures daily: surfing, kitesurfing, rock climbing, kayaking, trail running, longboarding, slacklining, skiing, and whatever else comes my way; and the other half playing the piano or guitar, and cooped up in my room behind the computer learning to use new creative software for fun. 
+  Outside of my creative work, you'll find I spend half of the time chasing adventures: surfing, kitesurfing, rock climbing, kayaking, trail running, longboarding, slacklining, skiing, and whatever else comes my way; and the other half playing the piano or guitar, and cooped up in my room behind the computer learning to use new creative software for fun. 
 
   I am a licensed surf and snowboard teacher, and a rescue scuba diver. I love to road trip in my big tank of a car (her name is Alaska), and have often spent months living in it full-time, even during the winter season. I have visited approximately 75 different countries in my life, and always eager to see more. 
 
