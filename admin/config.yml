@@ -152,6 +152,7 @@ collections:
             field: { label: Skill, name: skill, widget: string }
           - { label: "YouTube Short link (shown next to your personal text)", name: short, widget: string, required: false, hint: "Paste any YouTube Shorts link, e.g. https://www.youtube.com/shorts/xxxxxxxxxxx" }
           - { label: "About me (personal text: life, hobbies...)", name: personal_text, widget: markdown, required: false, hint: "The first paragraph is shown bolder." }
+          - { label: "Title above the personal text", name: personal_title, widget: string, required: false, hint: "Leave empty to use: What about me, personally?" }
 
       - name: contact
         label: Contact
