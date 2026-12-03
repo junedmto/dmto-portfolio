@@ -131,6 +131,7 @@ collections:
           - { label: SEO description, name: description, widget: string }
           - { label: Bio, name: body, widget: markdown }
           - { label: Photo, name: photo, widget: image, required: false }
+          - { label: "Photo shown on hover (optional)", name: photo_hover, widget: image, required: false, hint: "A second portrait that fades in when the mouse is over the first one." }
           - { label: "Header turns white when scrolling", name: headerLight, widget: boolean, default: true, required: false }
           - label: Education
             name: education
