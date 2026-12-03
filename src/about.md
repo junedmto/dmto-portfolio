@@ -2,6 +2,7 @@
 title: About
 description: June — creative designer working across graphic design, 3D, motion, and interactive web.
 photo: /assets/img/uploads/F63690CA-E046-46B8-A807-28B244ECBEF2.jpeg
+photo_hover: /assets/img/uploads/0047.JPG
 headerLight: true
 education:
   - school: UDIT, Madrid
