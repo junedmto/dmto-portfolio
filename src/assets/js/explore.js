@@ -171,13 +171,13 @@
   var cells = {}; // "r,i,x" -> { el, item, media }
 
   /* ---- Loading pictures: the ones nearest the middle of the window
-     first, a few at a time, so what you are looking at fills in before what
+     first, many at a time, so what you are looking at fills in before what
      is just outside. A picture that has been shown once appears instantly if
      it comes back into view. ---- */
   var seen = {};
   var pending = [];
   var inflight = 0;
-  var MAX_LOADING = 6;
+  var MAX_LOADING = 24; // many at once: on a slow connection each one takes a while, so waiting for a few at a time is slower overall
 
   function queueImage(cell, img, src) {
     if (seen[src]) {
@@ -247,13 +247,8 @@
 
   function destroyCell(cell) {
     cell.dead = true;
-    if (cell.entry && cell.entry.loading) {
-      // stop the download that is no longer needed
-      cell.entry.img.onload = cell.entry.img.onerror = null;
-      cell.entry.img.removeAttribute("src");
-      cell.entry.loading = false;
-      inflight--;
-    }
+    // A download that is already under way is left to finish: it ends up in the
+    // browser's cache, so the picture is there at once if you scroll back.
     stopVideo(cell);
     if (cell.el.parentNode) cell.el.parentNode.removeChild(cell.el);
   }
