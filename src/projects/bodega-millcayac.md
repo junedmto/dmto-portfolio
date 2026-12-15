@@ -1,5 +1,5 @@
 ---
-order: 11
+order: 12
 title: Bodega Millcayac
 category: Other
 category_other: Label Design

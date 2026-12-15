@@ -1,5 +1,5 @@
 ---
-order: 8
+order: 9
 title: AI Photoshoot
 category: Artificial Intelligence
 category_other: ''
@@ -13,6 +13,6 @@ gallery:
   - /assets/img/uploads/LQ3.jpg
   - /assets/img/uploads/LQ7.jpg
   - /assets/img/uploads/LQ8.jpg
-row_layout: 1,2,3
+row_layout: '1,2,3'
 date: 2026-09-18
 ---
