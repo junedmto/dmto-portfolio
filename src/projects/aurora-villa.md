@@ -3,7 +3,7 @@ order: 8
 title: Aurora Villa
 category: ArchViz
 category_other: ''
-draft: false
+draft: true
 description: |-
   Architectural Design + ArchViz
   AutoCad, Sketchup, Blender, Twinmotion
