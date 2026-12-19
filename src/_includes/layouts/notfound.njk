@@ -1,0 +1,33 @@
+---
+layout: layouts/base.njk
+---
+{#
+  layouts/notfound.njk — the 404 page (src/404.md). Black, centred, all in the
+  pixel font. "Nope" turns into dashed outlines around the mouse (on phones the
+  dashed spot drifts by itself, and follows your finger): assets/js/nope.js.
+#}
+<main class="nf">
+  <a class="nf__logo" href="{{ '/' | url }}" aria-label="{{ site.name }}">
+    {% if site.logo %}<img src="{{ site.logo | url }}" alt="{{ site.name }}">{% else %}{{ site.name }}{% endif %}
+  </a>
+
+  <h1 class="nf__nope" aria-label="Nope">
+    <svg class="nf__word" data-nope viewBox="0 -160 600 170" aria-hidden="true">
+      <defs>
+        <radialGradient id="nope-in" gradientUnits="userSpaceOnUse" cx="-999" cy="0" r="0">
+          <stop offset="0.55" stop-color="#fff"/><stop offset="1" stop-color="#000"/>
+        </radialGradient>
+        <radialGradient id="nope-out" gradientUnits="userSpaceOnUse" cx="-999" cy="0" r="0">
+          <stop offset="0.55" stop-color="#000"/><stop offset="1" stop-color="#fff"/>
+        </radialGradient>
+        <mask id="nope-near" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><rect x="-2000" y="-2000" width="4000" height="4000" fill="url(#nope-in)"/></mask>
+        <mask id="nope-far" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000"><rect x="-2000" y="-2000" width="4000" height="4000" fill="url(#nope-out)"/></mask>
+      </defs>
+      <text class="nf__solid" x="300" text-anchor="middle" mask="url(#nope-far)">NOPE</text>
+      <text class="nf__dash" x="300" text-anchor="middle" mask="url(#nope-near)">NOPE</text>
+    </svg>
+  </h1>
+
+  <p class="nf__text">Page not found (404)</p>
+  <a class="nf__btn" href="{{ '/' | url }}">Back to home</a>
+</main>

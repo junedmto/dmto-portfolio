@@ -1,0 +1,107 @@
+/* notfound.css — the 404 page: black, centred, pixel font. */
+.page-404 .site-nav,
+.page-404 .site-footer {
+  display: none !important;
+}
+
+.page-404 {
+  background: #000;
+}
+
+.nf {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 2.6vh, 1.6rem);
+  padding: 1.5rem;
+  background: #000;
+  color: #fff;
+  font-family: "DMTO Pixel", var(--font-display), sans-serif;
+  text-align: center;
+}
+
+.nf__logo img {
+  display: block;
+  height: clamp(1.4rem, 3vw, 2rem);
+  width: auto;
+  filter: invert(1); /* the logo file is black */
+}
+
+.nf__nope {
+  margin: 0;
+  font-weight: 400;
+  line-height: 0;
+}
+
+.nf__word {
+  display: block;
+  width: min(40vw, 520px);
+  height: auto;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.nf__word text {
+  font-family: "DMTO Pixel", var(--font-display), sans-serif;
+  font-size: 200px;
+}
+
+.nf__solid {
+  fill: #fff;
+}
+
+.nf__dash {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-dasharray: 7 6;
+  animation: nope-march 1.2s linear infinite;
+}
+
+@keyframes nope-march {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+
+.nf__text {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.2vw, 1.5rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nf__btn {
+  margin-top: 0.4rem;
+  display: inline-block;
+  padding: 0.75em 1.7em;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  text-decoration: none;
+  font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background 0.2s, color 0.2s;
+}
+
+.nf__btn:hover,
+.nf__btn:focus-visible {
+  background: #fff;
+  color: #000;
+}
+
+@media (max-width: 700px) {
+  .nf__word {
+    width: 74vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf__dash {
+    animation: none;
+  }
+}
