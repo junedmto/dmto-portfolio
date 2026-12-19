@@ -1,0 +1,257 @@
+/* ar.css — the AR gallery page (/ar/). Full screen, no header. */
+.page-ar .site-nav,
+.page-ar .site-footer {
+  display: none !important;
+}
+
+.page-ar {
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #000;
+}
+
+.ar {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ar__camera,
+.ar__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ar__camera {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.ar__camera.is-on {
+  opacity: 1;
+}
+
+.ar__canvas {
+  display: block;
+}
+
+/* -- Intro / desktop screens -- */
+.ar__intro,
+.ar__desktop {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 1.2rem;
+  padding: 2rem 1.5rem calc(2.5rem + env(safe-area-inset-bottom));
+  background: #000;
+  transition: opacity 0.5s;
+}
+.ar__intro.is-gone {
+  opacity: 0;
+  pointer-events: none;
+}
+.ar__desktop[hidden] {
+  display: none;
+}
+
+.ar__title {
+  margin: 0;
+  font-family: "DMTO Pixel", var(--font-display), sans-serif;
+  font-weight: 400;
+  font-size: clamp(3.5rem, 22vw, 7rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.ar__text {
+  margin: 0;
+  max-width: 22rem;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  opacity: 0.85;
+}
+
+.ar__start {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.9em 2.2em;
+  background: #fff;
+  color: #000;
+  font-family: "DMTO Pixel", var(--font-display), sans-serif;
+  font-size: 1.3rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ar__back {
+  color: #fff;
+  opacity: 0.6;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+/* -- Running -- */
+.ar__ui {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.ar__ui[hidden] {
+  display: none;
+}
+
+.ar__btn {
+  position: absolute;
+  top: calc(1rem + env(safe-area-inset-top));
+  pointer-events: auto;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-family: "DMTO Pixel", var(--font-display), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  line-height: 1;
+}
+.ar__close {
+  left: 1rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+}
+.ar__shuffle {
+  right: 1rem;
+  height: 2.6rem;
+  padding: 0 1.1rem;
+  font-size: 1rem;
+}
+
+/* The dot in the middle. Hold it on a picture and the ring fills up. */
+.ar__reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  --p: 0;
+  background: conic-gradient(#fff calc(var(--p) * 1turn), rgba(255, 255, 255, 0.18) 0);
+  -webkit-mask: radial-gradient(circle, transparent 12px, #000 13px);
+  mask: radial-gradient(circle, transparent 12px, #000 13px);
+  transition: opacity 0.3s;
+}
+.ar__reticle span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #fff;
+}
+.ar__reticle.is-off {
+  opacity: 0;
+}
+
+.ar__label {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 30px);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.35em 0.8em;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.ar__label.is-on {
+  opacity: 1;
+}
+
+.ar__hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(1.6rem + env(safe-area-inset-bottom));
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  transition: opacity 0.8s;
+}
+.ar__hint.is-gone {
+  opacity: 0;
+}
+
+/* The panel under a picture you picked. */
+.ar__panel {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem 0.8rem 0.8rem 1.1rem;
+  border-radius: 1.2rem;
+  background: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+.ar__panel[hidden] {
+  display: none;
+}
+.ar__panel-title {
+  flex: 1;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.ar__open {
+  flex: none;
+  padding: 0.7em 1.1em;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.ar__panel-close {
+  flex: none;
+  appearance: none;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 1.6rem;
+  line-height: 1;
+  padding: 0 0.2rem;
+}

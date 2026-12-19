@@ -7,7 +7,8 @@
     "start": "eleventy --serve",
     "build": "node tools/optimize-media.js && eleventy && node tools/optimize-output.js",
     "build:lanyard": "esbuild tools/lanyard/entry.jsx --bundle --minify --format=iife --jsx=automatic --jsx-import-source=preact --alias:react=preact/compat --alias:react-dom=preact/compat --outfile=src/assets/js/lanyard.bundle.js",
-    "build:playground": "esbuild tools/playground/entry.js --bundle --minify --format=iife --outfile=src/assets/js/playground.bundle.js"
+    "build:playground": "esbuild tools/playground/entry.js --bundle --minify --format=iife --outfile=src/assets/js/playground.bundle.js",
+    "build:ar": "esbuild tools/ar/entry.js --bundle --minify --format=iife --outfile=src/assets/js/ar.bundle.js"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.6",

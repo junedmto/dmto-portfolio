@@ -1,0 +1,43 @@
+---
+title: AR
+description: My work, floating all around you.
+---
+{#
+  The AR gallery (/ar/). The pictures float in a wide ring around you, seen
+  through the phone's camera; turn around to see more. Everything that moves
+  is in assets/js/ar.bundle.js (source: tools/ar/entry.js).
+#}
+<div class="ar" data-ar>
+  <video class="ar__camera" playsinline muted autoplay data-ar-video></video>
+  <canvas class="ar__canvas" data-ar-canvas></canvas>
+
+  {# Before it starts: the phone needs a tap to allow camera + motion. #}
+  <div class="ar__intro" data-ar-intro>
+    <h1 class="ar__title">Explore<br>in AR</h1>
+    <p class="ar__text">My work, floating all around you. Allow the camera and motion when your phone asks.</p>
+    <button class="ar__start" type="button" data-ar-start>Start</button>
+    <a class="ar__back" href="{{ '/explore/' | url }}">← Back</a>
+  </div>
+
+  {# On a computer. #}
+  <div class="ar__desktop" data-ar-desktop hidden>
+    <h1 class="ar__title">AR</h1>
+    <p class="ar__text">This one is made for phones. Open departmentofmaking.com/ar on your phone.</p>
+    <a class="ar__start" href="{{ '/' | url }}">Back to work</a>
+  </div>
+
+  {# While it runs. #}
+  <div class="ar__ui" data-ar-ui hidden>
+    <a class="ar__btn ar__close" href="{{ '/explore/' | url }}" aria-label="Close">×</a>
+    <button class="ar__btn ar__shuffle" type="button" data-ar-shuffle>Shuffle</button>
+    <div class="ar__reticle" data-ar-reticle><span></span></div>
+    <p class="ar__label" data-ar-label></p>
+    <p class="ar__hint" data-ar-hint>Turn around · Tap a picture · Shake to shuffle</p>
+    <div class="ar__panel" data-ar-panel hidden>
+      <p class="ar__panel-title" data-ar-panel-title></p>
+      <a class="ar__open" href="#" data-ar-open>Open project →</a>
+      <button class="ar__panel-close" type="button" data-ar-release aria-label="Put it back">×</button>
+    </div>
+  </div>
+</div>
+<script type="application/json" id="ar-data">{{ arItems | dump | safe }}</script>
