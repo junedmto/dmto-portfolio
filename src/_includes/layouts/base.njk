@@ -118,7 +118,7 @@
         <a href="{{ '/' | url }}" data-phone-href="{{ '/work/' | url }}" {% if page.url == ('/' | url) or page.url == ('/work/' | url) %}aria-current="page"{% endif %}>Work</a>
         <a href="{{ '/explore/' | url }}" {% if page.url == ('/explore/' | url) %}aria-current="page"{% endif %}>Explore</a>
       </nav>
-      <a class="site-nav__brand" href="{{ '/desk/' | url }}" data-mobile-home="{{ '/explore/' | url }}">
+      <a class="site-nav__brand" href="{{ '/' | url }}" data-mobile-home="{{ '/explore/' | url }}">
         {% if hasLogo %}
         <img src="{{ site.logo | url }}" alt="{{ site.name }}" class="site-nav__logo">
         {% else %}
@@ -162,8 +162,14 @@
      src/_data/site.json). Styles are in assets/css/footer.css. #}
   <footer class="site-footer">
     <div class="site-footer__inner">
-      <a class="site-footer__name" href="{{ '/desk/' | url }}" data-mobile-home="{{ '/explore/' | url }}" aria-label="{{ site.name }}"><span>Department</span> <span>of Making</span></a>
+      <a class="site-footer__name" href="{{ '/' | url }}" data-mobile-home="{{ '/explore/' | url }}" aria-label="{{ site.name }}"><span>Department</span> <span>of Making</span></a>
       <div class="site-footer__cols">
+        {# An easter egg, on computers only: the link to the desk scene. It
+           looks like any other link, but it dodges the mouse until it
+           relents (assets/js/footer-dodge.js). #}
+        <nav class="site-footer__col site-footer__col--desk" aria-label="Easter egg">
+          <a href="{{ '/desk/' | url }}" data-dodge>Desk</a>
+        </nav>
         <nav class="site-footer__col" aria-label="Pages">
           <a href="{{ '/' | url }}" data-phone-href="{{ '/work/' | url }}">Work</a>
           <a href="{{ '/explore/' | url }}">Explore</a>
@@ -199,6 +205,7 @@
   <script src="{{ '/assets/js/gradual-blur.js' | url }}"></script>
   <script src="{{ '/assets/js/main.js' | url }}"></script>
   {# Extra scripts a page asks for with "extraJs: [...]". #}
+  <script src="{{ '/assets/js/footer-dodge.js' | url }}"></script>
   {% for js in extraJs %}<script src="{{ js | url }}"></script>{% endfor %}
   {% if not noReveal %}<script src="{{ '/assets/js/playground.bundle.js' | url }}"></script>{% endif %}
 </body>

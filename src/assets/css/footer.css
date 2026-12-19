@@ -3,7 +3,8 @@
    replaces the older footer styling in style.css.) */
 
 .site-footer {
-  margin-top: var(--space-6);
+  /* only a small gap above the footer, like the other margins */
+  margin-top: var(--page-inset, 0.875rem);
   padding: clamp(1.4rem, 3vw, 2.25rem) 0 clamp(1.1rem, 2vw, 1.5rem);
   border-top: 0;
   background: #000;
@@ -46,7 +47,7 @@
   margin-top: var(--cols-top, 0.6vw);
   margin-bottom: var(--cols-bottom, 0.7vw);
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: auto 1fr 1fr; /* the Work Desk easter egg, the pages, elsewhere */
   grid-template-rows: minmax(0, 1fr);
   gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
 }
@@ -126,4 +127,47 @@
     grid-template-columns: 1fr;
     align-items: start;
   }
+}
+
+/* The easter egg link (computers only): Work Desk. It dodges the mouse
+   (footer-dodge.js), so it is drawn above everything else in the footer and
+   inverts over the big white letters to stay readable. */
+.site-footer__col--desk {
+  position: relative;
+  z-index: 3;
+}
+
+.site-footer .site-footer__col--desk a {
+  mix-blend-mode: difference;
+  will-change: transform;
+  transition: none;
+}
+
+.site-footer .site-footer__col--desk a:hover {
+  transform: none; /* the script sets the position; no hover growth */
+}
+
+/* Phones and touch screens: no easter egg. */
+@media (max-width: 700px), (hover: none) {
+  .site-footer__col--desk {
+    display: none;
+  }
+
+  .site-footer__cols {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* The big gaps that pages used to leave at their bottom are closed: the
+   footer's own small top margin (above) is the only space left. */
+.gallery-stack {
+  padding-bottom: 0;
+}
+
+.project-footer .back-link {
+  margin-bottom: 0;
+}
+
+.page-body {
+  padding-bottom: 0;
 }
