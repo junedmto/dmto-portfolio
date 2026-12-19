@@ -56,6 +56,7 @@ collections:
       - { label: "Other category (only if you chose Other)", name: category_other, widget: string, required: false }
       - { label: "Hidden (draft) - keep it here but don't show it on the site", name: draft, widget: boolean, default: false, required: false }
       - { label: Description, name: description, widget: text }
+      - { label: "Visit link button (optional - paste the full web address, e.g. https://example.com)", name: visit_link, widget: string, required: false }
       # Photos AND videos (mp4, webm, mov). Because this is a plain "file"
       # widget with multiple: true, the CMS saves a simple list of paths
       # and you can drag to reorder them.
@@ -99,6 +100,7 @@ collections:
       - { label: "Other category (only if you chose Other)", name: category_other, widget: string, required: false }
       - { label: "Hidden (draft) - keep it here but don't show it on the site", name: draft, widget: boolean, default: false, required: false }
       - { label: Description, name: description, widget: text }
+      - { label: "Visit link button (optional - paste the full web address, e.g. https://example.com)", name: visit_link, widget: string, required: false }
       - label: Cover image (optional, otherwise the first gallery item is used)
         name: cover
         widget: file
