@@ -175,3 +175,23 @@
 .page-body {
   padding-bottom: 0;
 }
+
+/* "Visit link" button under a project's description (set in /admin). */
+.visit-link {
+  display: inline-block;
+  margin-top: var(--space-4, 1rem);
+  padding: 0.55em 1.1em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  line-height: 1;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+.visit-link:hover,
+.visit-link:focus-visible {
+  background: #000;
+  color: #fff;
+}

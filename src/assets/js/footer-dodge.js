@@ -15,6 +15,7 @@
 //   BOUNCE    overshoot when it arrives home (0 = none, 0.1 = a tiny bounce)
 //   PATIENCE  how many times it dodges before it gives in
 //   LABELS    what the link says on its 1st, 2nd... dodge; once it gives in it goes back to its normal text
+//   LABEL_DELAY_MS how long it must have been dodging before the words appear
 //   FORGIVE_MS how long (ms) the mouse must stay away before it starts dodging again
 (function () {
   var link = document.querySelector("[data-dodge]");
@@ -31,6 +32,7 @@
   var BOUNCE = 0.1;
   var PATIENCE = 2;
   var LABELS = ["Too slow!", "Almost"];
+  var LABEL_DELAY_MS = 1000;
   var FORGIVE_MS = 2500; // how long the mouse must stay away before it dodges again
 
   // Spring settings worked out from the durations above.
@@ -52,6 +54,8 @@
   var dodges = 0;
   var gaveIn = false;
   var outSince = 0;
+  var labelAt = 0; // when the pending label should appear (0 = none)
+  var pendingLabel = null;
   var raf = 0;
   var last = 0;
   var visible = false;
@@ -111,16 +115,28 @@
       outSince = 0;
       dodges++;
       if (dodges > PATIENCE) gaveIn = true;
-      say(gaveIn ? original : LABELS[dodges - 1] || original);
+      if (gaveIn) {
+        labelAt = 0;
+        say(original);
+      } else {
+        // Words only appear once it has been running for a moment.
+        pendingLabel = LABELS[dodges - 1] || original;
+        labelAt = now + LABEL_DELAY_MS;
+      }
     } else if (inside && dist > RADIUS * 1.25) {
       inside = false;
       outSince = now;
+    }
+    if (labelAt && now >= labelAt) {
+      if (inside && !gaveIn) say(pendingLabel);
+      labelAt = 0;
     }
     // Mouse gone for a while: forgive, and start dodging again.
     if (!inside && outSince && now - outSince > FORGIVE_MS && dist > RADIUS * 1.25) {
       dodges = 0;
       gaveIn = false;
       outSince = 0;
+      labelAt = 0;
       say(original);
     }
 
@@ -162,7 +178,7 @@
     link.style.transform = "translate(" + pos.x.toFixed(2) + "px," + pos.y.toFixed(2) + "px)";
 
     var moving = Math.abs(pos.x) + Math.abs(pos.y) > 0.05 || Math.abs(vel.x) + Math.abs(vel.y) > 0.05;
-    if (moving || inside || outSince || dist < RADIUS * 3) {
+    if (moving || inside || outSince || labelAt || dist < RADIUS * 3) {
       raf = requestAnimationFrame(frame);
     } else {
       link.style.transform = "";

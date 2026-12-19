@@ -29,6 +29,7 @@ layout: layouts/base.njk
     <div class="project-header__description">
       {% if description %}<p class="project-header__text">{{ description }}</p>{% endif %}
       {{ content | safe }}
+      {% if visit_link %}<a class="visit-link" href="{{ visit_link }}" target="_blank" rel="noopener">Visit link <span aria-hidden="true">↗</span></a>{% endif %}
     </div>
   </header>
 
