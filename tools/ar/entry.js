@@ -13,12 +13,14 @@
 //   - Shake the phone (or press Shuffle) for a new random set.
 //
 // Things you can change:
-const COUNT = 42; // how many pictures float around you
-const COLUMNS = 14; // how many around the circle (COUNT / COLUMNS = rows)
+const ROWS = [-50, -25, 0, 25, 50]; // the rows, as angles above (+) or below (-) eye level, in degrees. The floor and ceiling stay clear.
+const COLUMNS = 16; // how many pictures fit around the middle row (rows higher up or lower down get fewer, as the sphere narrows)
 const RADIUS = 4; // how far away they float, in metres
 const MIN_RADIUS = 1.8; // pinch limits
-const MAX_RADIUS = 6;
-const ROW_GAP = 1.05; // height between rows, in metres
+const MAX_RADIUS = 7;
+const FILL = 0.86; // how much of its space each picture fills (1 = touching its neighbours)
+const OPACITY = 0.93; // a touch see-through, so they sit in the room
+const SHADOW = 0.5; // how dark the soft shadow behind each picture is (0 = none)
 const DWELL_MS = 1400; // how long to hold the dot on a picture to pick it
 const FRONT_DIST = 1.2; // how far in front of you a picked picture floats
 const DRIFT = 0.012; // the ring slowly turns by itself (radians per second)
@@ -33,6 +35,8 @@ import {
   Shape,
   ShapeGeometry,
   TextureLoader,
+  CanvasTexture,
+  PlaneGeometry,
   SRGBColorSpace,
   Raycaster,
   Vector2,
@@ -150,49 +154,82 @@ function start() {
     textures.set(src, t);
   };
 
-  // Each picture gets a "slot" in the ring: a column around you and a row.
-  const rows = Math.max(1, Math.round(COUNT / COLUMNS));
+  // A soft blurred shadow, drawn once and reused behind every picture.
+  const shadowTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 256;
+    const g = c.getContext("2d");
+    g.filter = "blur(18px)";
+    g.fillStyle = "#000";
+    g.beginPath();
+    if (g.roundRect) g.roundRect(48, 48, 160, 160, 14);
+    else g.rect(48, 48, 160, 160);
+    g.fill();
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    return t;
+  })();
+  const shadowGeo = new PlaneGeometry(1, 1);
+
+  // Each picture gets a "slot" on the sphere: a row (angle up or down) and a
+  // place around it. Rows away from the middle hold fewer pictures.
   const tiles = [];
-  for (let i = 0; i < COUNT; i++) {
-    const col = i % COLUMNS;
-    const row = Math.floor(i / COLUMNS);
-    const step = (Math.PI * 2) / COLUMNS;
-    const tile = {
-      angle: (col + (row % 2) * 0.5) * step + (Math.random() - 0.5) * step * 0.35,
-      height: (row - (rows - 1) / 2) * ROW_GAP + 0.15 + (Math.random() - 0.5) * 0.25,
-      depth: 1 + (Math.random() - 0.5) * 0.18,
-      size: 0.48 + Math.random() * 0.3, // height in metres
-      maxW: 2 * Math.PI * RADIUS / COLUMNS * 0.8,
-      bob: Math.random() * Math.PI * 2,
-      mesh: new Mesh(rounded(1, 1, 0.04), new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })),
-      item: null,
-      w: 1,
-      h: 1,
-      appear: 0, // 0..1 while fading/scaling in
-      target: 0,
-      state: "ring", // ring | front | back
-      hover: 1,
-    };
-    tile.mesh.userData.tile = tile;
-    ring.add(tile.mesh);
-    tiles.push(tile);
-  }
+  ROWS.forEach((deg, row) => {
+    const el = MathUtils.degToRad(deg);
+    const cols = Math.max(4, Math.round(COLUMNS * Math.cos(el)));
+    const step = (Math.PI * 2) / cols;
+    const rowGap = ROWS.length > 1 ? MathUtils.degToRad(Math.abs(ROWS[1] - ROWS[0])) : 0.5;
+    const offset = Math.random() * step;
+    for (let col = 0; col < cols; col++) {
+      const shadow = new Mesh(shadowGeo, new MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0, depthWrite: false }));
+      shadow.position.z = -0.03;
+      shadow.renderOrder = 0;
+      const mesh = new Mesh(rounded(1, 1, 0.04), new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+      mesh.renderOrder = 1;
+      mesh.add(shadow);
+      const tile = {
+        angle: offset + col * step + (Math.random() - 0.5) * step * 0.12,
+        el: el + (Math.random() - 0.5) * rowGap * 0.1,
+        depth: 1 + (Math.random() - 0.5) * 0.08,
+        // the space it has, as a share of the radius (so pinching keeps the gaps the same)
+        maxH: rowGap * FILL * (0.88 + Math.random() * 0.12),
+        maxW: step * Math.cos(el) * FILL,
+        bob: Math.random() * Math.PI * 2,
+        mesh,
+        shadow,
+        item: null,
+        w: 1,
+        h: 1,
+        appear: 0,
+        target: 0,
+        state: "ring",
+        hover: 1,
+      };
+      mesh.userData.tile = tile;
+      ring.add(mesh);
+      tiles.push(tile);
+    }
+  });
+  const COUNT = tiles.length;
 
   const setItem = (tile, item) => {
     tile.item = item;
     tile.target = 0;
     texture(item.s, (t) => {
       if (tile.item !== item) return;
-      let h = tile.size;
-      let w = h * (item.r || 1.5);
-      if (w > tile.maxW) {
-        w = tile.maxW;
-        h = w / (item.r || 1.5);
+      const ratio = item.r || 1.5;
+      let h = tile.maxH * RADIUS;
+      let w = h * ratio;
+      if (w > tile.maxW * RADIUS) {
+        w = tile.maxW * RADIUS;
+        h = w / ratio;
       }
       tile.w = w;
       tile.h = h;
       tile.mesh.geometry.dispose();
       tile.mesh.geometry = rounded(w, h, Math.min(w, h) * 0.06);
+      tile.shadow.scale.set(w * 1.35, h * 1.35, 1);
+      tile.shadow.position.y = -h * 0.05;
       tile.mesh.material.map = t;
       tile.mesh.material.needsUpdate = true;
       tile.target = 1;
@@ -207,8 +244,9 @@ function start() {
   const tmpV = new Vector3();
   const homePos = (tile, t, out) => {
     const r = radius * tile.depth;
-    const y = tile.height + Math.sin(t * 0.6 + tile.bob) * 0.03;
-    return out.set(Math.sin(tile.angle) * r, y, -Math.cos(tile.angle) * r);
+    const el = tile.el + Math.sin(t * 0.6 + tile.bob) * 0.006;
+    const flat = Math.cos(el) * r;
+    return out.set(Math.sin(tile.angle) * flat, Math.sin(el) * r, -Math.cos(tile.angle) * flat);
   };
 
   /* ---- Motion sensor -> camera ---- */
@@ -440,8 +478,9 @@ function start() {
     for (const tile of tiles) {
       const m = tile.mesh;
       tile.appear += (tile.target - tile.appear) * Math.min(1, dt * (tile.target ? 4 : 9));
-      m.material.opacity = tile.appear;
-      tile.hover += ((tile === hovered && !picked ? 1.1 : 1) - tile.hover) * Math.min(1, dt * 10);
+      m.material.opacity = tile.appear * (tile.state === "front" ? 1 : OPACITY);
+      tile.shadow.material.opacity = tile.appear * SHADOW;
+      tile.hover += ((tile === hovered && !picked ? 1.06 : 1) - tile.hover) * Math.min(1, dt * 10);
 
       if (tile.state === "ring") {
         homePos(tile, t, m.position);
