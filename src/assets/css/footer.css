@@ -195,3 +195,21 @@
   background: #000;
   color: #fff;
 }
+
+/* An invisible stand-in link: the "Elsewhere" column has three links, the
+   "Pages" column four. With this fourth (hidden) line both columns space
+   their links identically, so Instagram lines up with Work, and so on. */
+.site-footer .site-footer__ghost {
+  display: block;
+  visibility: hidden;
+  line-height: 1;
+  font-size: clamp(1.05rem, 1.9vw, 1.7rem);
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+
+@media (max-width: 700px), (hover: none) {
+  .site-footer .site-footer__ghost {
+    display: none;
+  }
+}

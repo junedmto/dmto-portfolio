@@ -175,7 +175,7 @@ function start() {
 
   if (d.email) pills.push({ label: d.email, action: () => { copy(d.email, "Email copied"); window.location.href = `mailto:${d.email}`; } });
   if (d.phone) pills.push({ label: d.phone, action: () => { if (touch) window.location.href = `tel:${d.phone.replace(/[^+\d]/g, "")}`; else copy(d.phone, "Number copied"); } });
-  if (d.instagram) pills.push({ label: d.handle || "Instagram", action: () => window.open(d.instagram, "_blank", "noopener") });
+  if (d.instagram) pills.push({ label: d.handle || "Instagram", action: () => { if (touch) window.location.href = d.instagram; else window.open(d.instagram, "_blank", "noopener"); } });
 
   /* ---- The opening drop ---- */
   // Where things start falling. On the Contact page that is above the window;

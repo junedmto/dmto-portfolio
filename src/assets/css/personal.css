@@ -320,3 +320,14 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* Phones: the Skills list runs in two columns side by side. */
+@media (max-width: 700px), (hover: none) and (pointer: coarse) and (max-width: 950px) {
+  .about__list--tight {
+    column-count: 2;
+    column-gap: 1.5rem;
+  }
+  .about__list--tight li {
+    break-inside: avoid;
+  }
+}
