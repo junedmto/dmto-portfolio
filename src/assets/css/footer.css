@@ -47,7 +47,7 @@
   margin-top: var(--cols-top, 0.6vw);
   margin-bottom: var(--cols-bottom, 0.7vw);
   display: grid;
-  grid-template-columns: auto 1fr 1fr; /* the Work Desk easter egg, the pages, elsewhere */
+  grid-template-columns: repeat(3, 1fr); /* the Desk easter egg, the pages, elsewhere: equal columns */
   grid-template-rows: minmax(0, 1fr);
   gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
 }
@@ -129,7 +129,7 @@
   }
 }
 
-/* The easter egg link (computers only): Work Desk. It dodges the mouse
+/* The easter egg link (computers only): Desk. It dodges the mouse
    (footer-dodge.js), so it is drawn above everything else in the footer and
    inverts over the big white letters to stay readable. */
 .site-footer__col--desk {

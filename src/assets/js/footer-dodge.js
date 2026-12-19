@@ -1,14 +1,20 @@
-// footer-dodge.js — the "Work Desk" easter egg in the footer (computers only).
+// footer-dodge.js — the "Desk" easter egg in the footer (computers only).
 //
-// The link looks like all the others, but when the mouse comes near it slides
-// away. After a few escapes (or once it is cornered) it relents, glides back
-// home and lets itself be clicked. Move the mouse far away for a moment and it
-// starts dodging again.
+// The link looks like all the others, but when the mouse comes near it drifts
+// away (never far), then glides back with a tiny bounce once the mouse leaves.
+// After a few tries it gives in and stays put so it can be clicked; move the
+// mouse well away and it starts dodging again. Modelled on the "Dodge Field"
+// component from reactbits.dev (same settings, names and defaults).
 //
 // Things you can change:
-//   RADIUS    how close the mouse can get before the link moves away (pixels)
-//   ESCAPES   how many times it escapes before it relents
-//   FORGIVE   how long (ms) the mouse must stay away before it dodges again
+//   RADIUS    how close the mouse gets (to the link's home) before it reacts, in pixels
+//   REACH     the furthest it ever moves from home, in pixels
+//   FALLOFF   how sharply the push grows as the mouse gets closer (higher = gentler far away)
+//   FLEE_MS   how fast it moves away (milliseconds, smaller = snappier)
+//   RETURN_MS how long it takes to glide home
+//   BOUNCE    overshoot when it arrives home (0 = none, 0.1 = a tiny bounce)
+//   PATIENCE  how many times it dodges before it gives in
+//   FORGIVE_MS how long (ms) the mouse must stay away before it starts dodging again
 (function () {
   var link = document.querySelector("[data-dodge]");
   var footer = document.querySelector(".site-footer");
@@ -17,110 +23,140 @@
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   var RADIUS = 120;
-  var ESCAPES = 5;
-  var FORGIVE = 1500;
+  var REACH = 72;
+  var FALLOFF = 2;
+  var FLEE_MS = 130;
+  var RETURN_MS = 620;
+  var BOUNCE = 0.1;
+  var PATIENCE = 4;
+  var FORGIVE_MS = 2500; // how long the mouse must stay away before it dodges again
 
-  var pos = { x: 0, y: 0 }; // how far the link is from its home
+  // Spring settings worked out from the durations above.
+  var wFlee = 4.6 / (FLEE_MS / 1000); // critically damped: settles in about FLEE_MS
+  var zRet = -Math.log(Math.max(BOUNCE, 0.001)) / Math.sqrt(Math.PI * Math.PI + Math.pow(Math.log(Math.max(BOUNCE, 0.001)), 2));
+  if (BOUNCE <= 0) zRet = 1;
+  var wRet = 4 / (zRet * (RETURN_MS / 1000));
+
+  var pos = { x: 0, y: 0 }; // where the link is, relative to its home
+  var vel = { x: 0, y: 0 };
   var pointer = null; // last mouse position in the window
-  var near = false; // is the mouse inside the field right now?
-  var escapes = 0;
-  var cornered = 0; // frames spent pinned against an edge with the mouse on it
-  var relented = false;
-  var awaySince = 0;
+  var inside = false; // is the mouse inside the field?
+  var dodges = 0;
+  var gaveIn = false;
+  var outSince = 0;
   var raf = 0;
+  var last = 0;
   var visible = false;
+
+  function wake() {
+    if (visible && !raf) {
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  }
 
   document.addEventListener(
     "pointermove",
     function (e) {
-      if (e.pointerType === "mouse") pointer = { x: e.clientX, y: e.clientY };
-      if (visible && !raf) raf = requestAnimationFrame(frame);
+      if (e.pointerType !== "mouse") return;
+      pointer = { x: e.clientX, y: e.clientY };
+      wake();
     },
     { passive: true }
   );
-  document.addEventListener("mouseleave", function () {
+  document.documentElement.addEventListener("mouseleave", function () {
     pointer = null;
+    wake();
   });
 
   // Only run while the footer is on screen.
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
       visible = entries[0].isIntersecting;
-      if (visible && !raf) raf = requestAnimationFrame(frame);
+      wake();
     }).observe(footer);
   } else {
     visible = true;
   }
 
-  function frame() {
+  function frame(now) {
     raf = 0;
     if (!visible) return;
+    var dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+    last = now;
 
+    // Where home is (the link's box minus how far it has moved).
     var r = link.getBoundingClientRect();
-    var home = { left: r.left - pos.x, top: r.top - pos.y, w: r.width, h: r.height };
-    var cx = r.left + r.width / 2;
-    var cy = r.top + r.height / 2;
-    var dist = pointer ? Math.hypot(pointer.x - cx, pointer.y - cy) : Infinity;
-    var homeDist = pointer
-      ? Math.hypot(pointer.x - (home.left + home.w / 2), pointer.y - (home.top + home.h / 2))
-      : Infinity;
-    var now = performance.now();
+    var hl = r.left - pos.x;
+    var ht = r.top - pos.y;
+    var hcx = hl + r.width / 2;
+    var hcy = ht + r.height / 2;
 
-    if (relented) {
-      // glide home and stay put, until the mouse has been away for a while
-      pos.x *= 0.85;
-      pos.y *= 0.85;
-      if (homeDist > RADIUS * 2.2) {
-        if (!awaySince) awaySince = now;
-        if (now - awaySince > FORGIVE) {
-          relented = false;
-          escapes = 0;
-        }
-      } else {
-        awaySince = 0;
-      }
-    } else if (pointer && dist < RADIUS) {
-      if (!near) {
-        near = true;
-        escapes++;
-      }
-      // slide directly away from the mouse, faster the closer it is
-      var dx = cx - pointer.x;
-      var dy = cy - pointer.y;
-      var d = Math.max(dist, 1);
-      var push = (RADIUS - dist) * 0.35 + 1;
-      pos.x += (dx / d) * push;
-      pos.y += (dy / d) * push;
+    var dx = pointer ? pointer.x - hcx : Infinity;
+    var dy = pointer ? pointer.y - hcy : Infinity;
+    var dist = pointer ? Math.hypot(dx, dy) : Infinity;
 
-      // stay inside the footer
-      var fr = footer.getBoundingClientRect();
-      var minX = fr.left + 8 - home.left;
-      var maxX = fr.right - 8 - (home.left + home.w);
-      var minY = fr.top + 8 - home.top;
-      var maxY = fr.bottom - 8 - (home.top + home.h);
-      var cx2 = Math.min(maxX, Math.max(minX, pos.x));
-      var cy2 = Math.min(maxY, Math.max(minY, pos.y));
-      var pinned = cx2 !== pos.x || cy2 !== pos.y;
-      pos.x = cx2;
-      pos.y = cy2;
-      cornered = pinned && dist < RADIUS * 0.45 ? cornered + 1 : 0;
-
-      if (cornered > 30 || escapes > ESCAPES) {
-        relented = true;
-        cornered = 0;
-        near = false;
-        awaySince = 0;
-      }
-    } else {
-      near = false;
-      cornered = 0;
-      // the mouse is not near: drift back home
-      pos.x *= 0.92;
-      pos.y *= 0.92;
+    // Count a dodge each time the mouse walks into the field (with a little
+    // margin on the way out, so jitter at the edge does not count twice).
+    if (!inside && dist < RADIUS) {
+      inside = true;
+      outSince = 0;
+      dodges++;
+      if (dodges > PATIENCE) gaveIn = true;
+    } else if (inside && dist > RADIUS * 1.25) {
+      inside = false;
+      outSince = now;
+    }
+    // Mouse gone for a while: forgive, and start dodging again.
+    if (!inside && outSince && now - outSince > FORGIVE_MS && dist > RADIUS * 1.25) {
+      dodges = 0;
+      gaveIn = false;
+      outSince = 0;
     }
 
-    link.style.transform = "translate(" + pos.x.toFixed(1) + "px," + pos.y.toFixed(1) + "px)";
-    var moving = Math.abs(pos.x) > 0.2 || Math.abs(pos.y) > 0.2;
-    if (moving || relented || near) raf = requestAnimationFrame(frame);
+    // Where it wants to be: straight away from the mouse, further the closer
+    // the mouse is.
+    var tx = 0;
+    var ty = 0;
+    if (inside && !gaveIn && dist < RADIUS) {
+      var f = Math.pow(1 - dist / RADIUS, FALLOFF);
+      var ux = dist > 1 ? -dx / dist : 0;
+      var uy = dist > 1 ? -dy / dist : -1;
+      tx = ux * REACH * f;
+      ty = uy * REACH * f;
+    }
+
+    // Stay inside the footer.
+    var fr = footer.getBoundingClientRect();
+    var minX = fr.left + 8 - hl;
+    var maxX = fr.right - 8 - (hl + r.width);
+    var minY = fr.top + 8 - ht;
+    var maxY = fr.bottom - 8 - (ht + r.height);
+    tx = Math.min(maxX, Math.max(minX, tx));
+    ty = Math.min(maxY, Math.max(minY, ty));
+
+    // A spring toward the target: snappy when running away, a soft glide
+    // (with a hint of bounce) when going home.
+    var fleeing = Math.hypot(tx, ty) > Math.hypot(pos.x, pos.y) + 0.5;
+    var w = fleeing ? wFlee : wRet;
+    var z = fleeing ? 1 : zRet;
+    var steps = Math.ceil(dt / (1 / 240));
+    var h = dt / steps;
+    for (var i = 0; i < steps; i++) {
+      vel.x += (-w * w * (pos.x - tx) - 2 * z * w * vel.x) * h;
+      vel.y += (-w * w * (pos.y - ty) - 2 * z * w * vel.y) * h;
+      pos.x += vel.x * h;
+      pos.y += vel.y * h;
+    }
+
+    link.style.transform = "translate(" + pos.x.toFixed(2) + "px," + pos.y.toFixed(2) + "px)";
+
+    var moving = Math.abs(pos.x) + Math.abs(pos.y) > 0.05 || Math.abs(vel.x) + Math.abs(vel.y) > 0.05;
+    if (moving || inside || outSince || dist < RADIUS * 3) {
+      raf = requestAnimationFrame(frame);
+    } else {
+      link.style.transform = "";
+      pos.x = pos.y = vel.x = vel.y = 0;
+    }
   }
 })();
