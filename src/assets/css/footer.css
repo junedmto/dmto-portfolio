@@ -135,10 +135,14 @@
 .site-footer__col--desk {
   position: relative;
   z-index: 3;
+  /* The link's words change while it dodges ("Too slow!"); this keeps the
+     column widths from changing with them. */
+  contain: inline-size;
 }
 
 .site-footer .site-footer__col--desk a {
   mix-blend-mode: difference;
+  white-space: nowrap;
   will-change: transform;
   transition: none;
 }

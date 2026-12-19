@@ -14,6 +14,7 @@
 //   RETURN_MS how long it takes to glide home
 //   BOUNCE    overshoot when it arrives home (0 = none, 0.1 = a tiny bounce)
 //   PATIENCE  how many times it dodges before it gives in
+//   LABELS    what the link says on its 1st, 2nd... dodge; once it gives in it goes back to its normal text
 //   FORGIVE_MS how long (ms) the mouse must stay away before it starts dodging again
 (function () {
   var link = document.querySelector("[data-dodge]");
@@ -23,12 +24,13 @@
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   var RADIUS = 120;
-  var REACH = 72;
+  var REACH = 65;
   var FALLOFF = 2;
   var FLEE_MS = 130;
   var RETURN_MS = 620;
   var BOUNCE = 0.1;
-  var PATIENCE = 4;
+  var PATIENCE = 2;
+  var LABELS = ["Too slow!", "Almost"];
   var FORGIVE_MS = 2500; // how long the mouse must stay away before it dodges again
 
   // Spring settings worked out from the durations above.
@@ -36,6 +38,12 @@
   var zRet = -Math.log(Math.max(BOUNCE, 0.001)) / Math.sqrt(Math.PI * Math.PI + Math.pow(Math.log(Math.max(BOUNCE, 0.001)), 2));
   if (BOUNCE <= 0) zRet = 1;
   var wRet = 4 / (zRet * (RETURN_MS / 1000));
+
+  var original = link.textContent.trim();
+  link.setAttribute("aria-label", original); // screen readers always hear the real name
+  function say(text) {
+    if (link.textContent !== text) link.textContent = text;
+  }
 
   var pos = { x: 0, y: 0 }; // where the link is, relative to its home
   var vel = { x: 0, y: 0 };
@@ -103,6 +111,7 @@
       outSince = 0;
       dodges++;
       if (dodges > PATIENCE) gaveIn = true;
+      say(gaveIn ? original : LABELS[dodges - 1] || original);
     } else if (inside && dist > RADIUS * 1.25) {
       inside = false;
       outSince = now;
@@ -112,6 +121,7 @@
       dodges = 0;
       gaveIn = false;
       outSince = 0;
+      say(original);
     }
 
     // Where it wants to be: straight away from the mouse, further the closer
