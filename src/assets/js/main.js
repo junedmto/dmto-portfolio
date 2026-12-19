@@ -148,14 +148,19 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 
 
-/* On a phone the logo leads to the endless gallery (the phone homepage). */
+/* On a phone the logo leads to the endless gallery (the phone homepage), and
+   the "Work" links lead to /work/ (on a phone, / itself goes to the gallery).
+   Links with data-mobile-home / data-phone-href swap their address there. */
 (function () {
-  var brand = document.querySelector("[data-mobile-home]");
-  if (!brand) return;
+  var links = document.querySelectorAll("[data-mobile-home], [data-phone-href]");
+  if (!links.length) return;
   var phone = window.matchMedia("(max-width: 700px), (hover: none) and (pointer: coarse) and (max-width: 950px)");
   function apply() {
-    if (!brand.dataset.desktopHref) brand.dataset.desktopHref = brand.getAttribute("href");
-    brand.setAttribute("href", phone.matches ? brand.dataset.mobileHome : brand.dataset.desktopHref);
+    links.forEach(function (a) {
+      var phoneHref = a.dataset.mobileHome || a.dataset.phoneHref;
+      if (!a.dataset.desktopHref) a.dataset.desktopHref = a.getAttribute("href");
+      a.setAttribute("href", phone.matches ? phoneHref : a.dataset.desktopHref);
+    });
   }
   apply();
   if (phone.addEventListener) phone.addEventListener("change", apply);

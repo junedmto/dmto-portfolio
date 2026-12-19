@@ -22,7 +22,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% if mobileHome %}
-  {# On a phone the homepage is the endless gallery (/explore/): the desk scene is skipped. #}
+  {# On a phone the homepage is the endless gallery (/explore/): the project gallery at / and the desk scene are skipped. #}
   <script>
     if (window.matchMedia("(max-width: 700px), (hover: none) and (pointer: coarse) and (max-width: 950px)").matches) {
       location.replace("{{ '/explore/' | url }}");
@@ -115,10 +115,10 @@
   <header class="site-nav{% if headerLight %} site-nav--turns{% endif %}">
     <div class="site-nav__row">
       <nav class="site-nav__links site-nav__links--left" aria-label="Main">
-        <a href="{{ '/work/' | url }}" {% if page.url == ('/work/' | url) %}aria-current="page"{% endif %}>Work</a>
+        <a href="{{ '/' | url }}" data-phone-href="{{ '/work/' | url }}" {% if page.url == ('/' | url) or page.url == ('/work/' | url) %}aria-current="page"{% endif %}>Work</a>
         <a href="{{ '/explore/' | url }}" {% if page.url == ('/explore/' | url) %}aria-current="page"{% endif %}>Explore</a>
       </nav>
-      <a class="site-nav__brand" href="{{ '/' | url }}" data-mobile-home="{{ '/explore/' | url }}">
+      <a class="site-nav__brand" href="{{ '/desk/' | url }}" data-mobile-home="{{ '/explore/' | url }}">
         {% if hasLogo %}
         <img src="{{ site.logo | url }}" alt="{{ site.name }}" class="site-nav__logo">
         {% else %}
@@ -138,7 +138,7 @@
       </button>
     </div>
     <nav class="site-nav__menu" id="site-menu" aria-label="Menu" data-menu>
-      <a href="{{ '/work/' | url }}" {% if page.url == ('/work/' | url) %}aria-current="page"{% endif %}>Work</a>
+      <a href="{{ '/' | url }}" data-phone-href="{{ '/work/' | url }}" {% if page.url == ('/' | url) or page.url == ('/work/' | url) %}aria-current="page"{% endif %}>Work</a>
       <a href="{{ '/explore/' | url }}" {% if page.url == ('/explore/' | url) %}aria-current="page"{% endif %}>Explore</a>
       <a href="{{ '/about/' | url }}" {% if page.url == ('/about/' | url) %}aria-current="page"{% endif %}>About</a>
       <a href="{{ '/contact/' | url }}" {% if page.url == ('/contact/' | url) %}aria-current="page"{% endif %}>Contact</a>
@@ -162,10 +162,10 @@
      src/_data/site.json). Styles are in assets/css/footer.css. #}
   <footer class="site-footer">
     <div class="site-footer__inner">
-      <a class="site-footer__name" href="{{ '/' | url }}" data-mobile-home="{{ '/explore/' | url }}" aria-label="{{ site.name }}"><span>Department</span> <span>of Making</span></a>
+      <a class="site-footer__name" href="{{ '/desk/' | url }}" data-mobile-home="{{ '/explore/' | url }}" aria-label="{{ site.name }}"><span>Department</span> <span>of Making</span></a>
       <div class="site-footer__cols">
         <nav class="site-footer__col" aria-label="Pages">
-          <a href="{{ '/work/' | url }}">Work</a>
+          <a href="{{ '/' | url }}" data-phone-href="{{ '/work/' | url }}">Work</a>
           <a href="{{ '/explore/' | url }}">Explore</a>
           <a href="{{ '/about/' | url }}">About</a>
           <a href="{{ '/contact/' | url }}">Contact</a>

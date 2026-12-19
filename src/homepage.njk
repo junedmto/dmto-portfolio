@@ -1,0 +1,13 @@
+---
+layout: layouts/base.njk
+title: Department of Making
+description: Creative design across graphic design, 3D, motion, and interactive web.
+permalink: /
+---
+{#
+  homepage.njk — the homepage (/) on a computer: the project gallery, the same
+  one as the Work page. On a phone this address sends you to the Explore page
+  instead (see "mobileHome" in homepage.11tydata.js). The gallery itself is in
+  partials/work-gallery.njk, so a project added in /admin shows up in both.
+#}
+{% include "partials/work-gallery.njk" %}
