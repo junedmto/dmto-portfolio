@@ -2,7 +2,7 @@
 title: About
 description: June — creative designer working across graphic design, 3D, motion, and interactive web.
 photo: /assets/img/uploads/F63690CA-E046-46B8-A807-28B244ECBEF2.jpeg
-photo_hover: /assets/img/uploads/0047.JPG
+photo_hover: /assets/img/uploads/IMG_5750.jpg
 video_label: ''
 banner: /assets/img/uploads/f4776ec0-e82b-457d-9302-ee9fcc991760.jpg
 headerLight: true
