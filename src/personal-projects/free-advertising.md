@@ -14,5 +14,5 @@ gallery:
   - /assets/img/uploads/92843E2E-3494-48F0-A391-F6D1467357D1_1_102_o.jpeg
   - /assets/img/uploads/A76D5B2D-3D58-446C-A8D5-FB4968A82B94_1_102_o.jpeg
   - /assets/img/uploads/CB384FCE-38B8-4082-BD21-CC42FC59D305_1_102_o.jpeg
-row_layout: ''
+row_layout: '2,2,2'
 ---
